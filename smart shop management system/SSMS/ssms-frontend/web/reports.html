@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reports & Analytics</title>
+  <style>
+    /* Reset & base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      margin: 0; padding: 20px;
+      color: #334155;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    h1 {
+      text-align: center;
+      color: #0f172a;
+      font-weight: 700;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-size: 2.5rem;
+    }
+
+    /* Cards container */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 25px 30px;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 18px 30px rgba(37, 99, 235, 0.5);
+    }
+    .card h3 {
+      font-weight: 700;
+      margin-bottom: 12px;
+      font-size: 1.3rem;
+      letter-spacing: 1.1px;
+    }
+    .card p {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+    }
+
+    /* Section Titles */
+    .section-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 20px;
+      border-left: 5px solid #2563eb;
+      padding-left: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    /* Chart containers */
+    .charts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+      margin-bottom: 50px;
+    }
+    .chart-box {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+      padding: 25px;
+      width: 48%;
+      max-width: 100%;
+      transition: box-shadow 0.3s ease;
+    }
+    .chart-box:hover {
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+    }
+    .chart-box h3 {
+      color: #334155;
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-align: center;
+      font-size: 1.3rem;
+    }
+    canvas {
+      width: 100% !important;
+      height: 320px !important;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .charts-row {
+        flex-direction: column;
+      }
+      .chart-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Reports & Analytics</h1>
+
+  <section class="cards" aria-label="Key Reports">
+    <div class="card" tabindex="0">
+      <h3>Daily Sales</h3>
+      <p>$12,450</p>
+    </div>
+    <div class="card" tabindex="0">
+      <h3>Monthly Sales</h3>
+      <p>$342,100</p>
+    </div>
+    <div class="card" tabindex="0">
+      <h3>Yearly Sales</h3>
+      <p>$4,105,500</p>
+    </div>
+    <div class="card" tabindex="0" style="background: linear-gradient(135deg, #22c55e 0%, #4ade80 100%); box-shadow: 0 10px 20px rgba(34, 197, 94, 0.3);">
+      <h3>Profit</h3>
+      <p>$1,220,300</p>
+    </div>
+    <div class="card" tabindex="0" style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);">
+      <h3>Net Profit</h3>
+      <p>$940,000</p>
+    </div>
+  </section>
+
+  <section aria-label="Sales and Profit Charts">
+    <div class="section-title">Sales & Profit Overview</div>
+    <div class="charts-row">
+      <div class="chart-box">
+        <h3>Sales Over Time</h3>
+        <canvas id="salesChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Profit vs Net Profit</h3>
+        <canvas id="profitChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Spending Details">
+    <div class="section-title">Spending & Distributor Spendings</div>
+    <div class="charts-row">
+      <div class="chart-box">
+        <h3>Monthly Spending</h3>
+        <canvas id="spendingChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Distributor Spendings</h3>
+        <canvas id="distributorChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    const profitCtx = document.getElementById('profitChart').getContext('2d');
+    const spendingCtx = document.getElementById('spendingChart').getContext('2d');
+    const distributorCtx = document.getElementById('distributorChart').getContext('2d');
+
+    // Sales Over Time - Line Chart
+    const salesChart = new Chart(salesCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+          label: 'Daily Sales ($)',
+          data: [1200, 1400, 1300, 1500, 1700, 1600, 1750, 1800, 1900, 2100, 2200, 2500],
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.2)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+        },
+        {
+          label: 'Monthly Sales ($)',
+          data: [35000, 40000, 38000, 45000, 48000, 47000, 50000, 52000, 53000, 56000, 59000, 62000],
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.2)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+        },
+        {
+          label: 'Yearly Sales ($)',
+          data: [400000, 420000, 440000, 460000, 480000, 500000, 520000, 540000, 560000, 580000, 600000, 620000],
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.2)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+        }]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'nearest', intersect: false },
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: { mode: 'index', intersect: false }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 500 } }
+        }
+      }
+    });
+
+    // Profit vs Net Profit - Bar Chart
+    const profitChart = new Chart(profitCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+        datasets: [
+          {
+            label: 'Profit ($)',
+            data: [300000, 320000, 310000, 290000],
+            backgroundColor: '#22c55e',
+            borderRadius: 8
+          },
+          {
+            label: 'Net Profit ($)',
+            data: [250000, 270000, 260000, 240000],
+            backgroundColor: '#ef4444',
+            borderRadius: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: { beginAtZero: true, stepSize: 50000 }
+        }
+      }
+    });
+
+    // Monthly Spending - Doughnut Chart
+    const spendingChart = new Chart(spendingCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Rent', 'Utilities', 'Salaries', 'Marketing', 'Misc'],
+        datasets: [{
+          label: 'Spending',
+          data: [25000, 12000, 35000, 15000, 8000],
+          backgroundColor: [
+            '#3b82f6',
+            '#2563eb',
+            '#10b981',
+            '#f59e0b',
+            '#ef4444'
+          ],
+          borderWidth: 0,
+          hoverOffset: 30
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'right', labels: { boxWidth: 18, padding: 15 } },
+          tooltip: { enabled: true }
+        }
+      }
+    });
+
+    // Distributor Spendings - Horizontal Bar Chart
+    const distributorChart = new Chart(distributorCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Distributor A', 'Distributor B', 'Distributor C', 'Distributor D', 'Distributor E'],
+        datasets: [{
+          label: 'Spendings ($)',
+          data: [18000, 22000, 15000, 27000, 19000],
+          backgroundColor: '#2563eb',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, stepSize: 5000 }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

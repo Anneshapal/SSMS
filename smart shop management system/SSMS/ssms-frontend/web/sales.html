@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sales Management</title>
+  
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      color: #2e3a59;
+      margin: 0;
+      padding: 20px;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #1e40af;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    form#salesForm {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    form#salesForm input, form#salesForm select, form#salesForm button {
+      padding: 12px 15px;
+      font-size: 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+    }
+
+    form#salesForm input:focus, form#salesForm select:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 6px #2563eb;
+    }
+
+    form#salesForm button {
+      grid-column: 1 / -1;
+      background-color: #2563eb;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.3s ease;
+    }
+
+    form#salesForm button:hover {
+      background-color: #1e40af;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 40px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+    }
+
+    thead {
+      background-color: #2563eb;
+      color: white;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 1rem;
+    }
+
+    tbody tr:hover {
+      background-color: #ebf2ff;
+    }
+
+    .action-btn {
+      background-color: #ef4444;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background-color: #b91c1c;
+    }
+
+    .charts-container {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 50px;
+    }
+
+    .chart-box {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 450px;
+      max-width: 100%;
+    }
+
+    .chart-box h3 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #1e40af;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    @media (max-width: 950px) {
+      .charts-container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Sales Management</h1>
+
+  <form id="salesForm">
+    <input type="text" id="product" placeholder="Product Name" required />
+    <select id="category" required>
+      <option value="" disabled selected>Select Category</option>
+      <option value="Grocery">Grocery</option>
+      <option value="Personal Care">Personal Care</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Clothing">Clothing</option>
+      <option value="Other">Other</option>
+    </select>
+    <input type="number" id="quantity" placeholder="Quantity Sold" min="1" required />
+    <input type="date" id="date" required />
+    <button type="submit">Add Sale</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Category</th>
+        <th>Quantity Sold</th>
+        <th>Date</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="salesTable">
+      <!-- Sales records appear here -->
+    </tbody>
+  </table>
+
+  <div class="charts-container">
+    <div class="chart-box">
+      <h3>Sales by Category</h3>
+      <canvas id="categoryChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Daily Sales Trend</h3>
+      <canvas id="dailyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    const salesForm = document.getElementById('salesForm');
+    const salesTable = document.getElementById('salesTable');
+
+    let salesData = [
+      { product: 'Organic Apples', category: 'Grocery', quantity: 10, date: '2025-07-15' },
+      { product: 'Shampoo', category: 'Personal Care', quantity: 5, date: '2025-07-14' },
+      { product: 'T-Shirt', category: 'Clothing', quantity: 8, date: '2025-07-13' },
+      { product: 'Rice - Basmati', category: 'Grocery', quantity: 12, date: '2025-07-12' },
+      { product: 'Smartphone', category: 'Electronics', quantity: 3, date: '2025-07-12' },
+    ];
+
+    function renderSales() {
+      salesTable.innerHTML = '';
+      if(salesData.length === 0) {
+        salesTable.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 15px; color: #6b7280;">No sales recorded.</td></tr>`;
+        return;
+      }
+      salesData.forEach((sale, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${sale.product}</td>
+          <td>${sale.category}</td>
+          <td>${sale.quantity}</td>
+          <td>${sale.date}</td>
+          <td><button class="action-btn" onclick="deleteSale(${index})">Delete</button></td>
+        `;
+        salesTable.appendChild(tr);
+      });
+      updateCharts();
+    }
+
+    function deleteSale(index) {
+      salesData.splice(index, 1);
+      renderSales();
+    }
+
+    salesForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const product = salesForm.product.value.trim();
+      const category = salesForm.category.value;
+      const quantity = parseInt(salesForm.quantity.value);
+      const date = salesForm.date.value;
+
+      if(!product || !category || !quantity || !date) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      salesData.push({ product, category, quantity, date });
+      salesForm.reset();
+      renderSales();
+    });
+
+    // Chart.js initialization
+
+    let categoryChart, dailyChart;
+
+    function updateCharts() {
+      // Prepare data for Sales by Category chart
+      const categoryCounts = {};
+      salesData.forEach(sale => {
+        categoryCounts[sale.category] = (categoryCounts[sale.category] || 0) + sale.quantity;
+      });
+      const catLabels = Object.keys(categoryCounts);
+      const catValues = Object.values(categoryCounts);
+
+      // Prepare data for Daily Sales Trend chart
+      const dateCounts = {};
+      salesData.forEach(sale => {
+        dateCounts[sale.date] = (dateCounts[sale.date] || 0) + sale.quantity;
+      });
+
+      // Sort dates ascending
+      const sortedDates = Object.keys(dateCounts).sort();
+      const dateValues = sortedDates.map(d => dateCounts[d]);
+
+      // Destroy old charts if exist
+      if(categoryChart) categoryChart.destroy();
+      if(dailyChart) dailyChart.destroy();
+
+      // Create category bar chart
+      const ctxCat = document.getElementById('categoryChart').getContext('2d');
+      categoryChart = new Chart(ctxCat, {
+        type: 'bar',
+        data: {
+          labels: catLabels,
+          datasets: [{
+            label: 'Quantity Sold',
+            data: catValues,
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+
+      // Create daily sales line chart
+      const ctxDaily = document.getElementById('dailyChart').getContext('2d');
+      dailyChart = new Chart(ctxDaily, {
+        type: 'line',
+        data: {
+          labels: sortedDates,
+          datasets: [{
+            label: 'Quantity Sold',
+            data: dateValues,
+            fill: true,
+            backgroundColor: 'rgba(37, 99, 235, 0.25)',
+            borderColor: '#2563eb',
+            tension: 0.3,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            borderWidth: 3,
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { stepSize: 1 }
+            }
+          },
+          plugins: {
+            legend: { display: true },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+    }
+
+    // Initial render
+    renderSales();
+
+  </script>
+</body>
+</html>

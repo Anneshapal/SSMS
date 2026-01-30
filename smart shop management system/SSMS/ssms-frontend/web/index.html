@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Shop Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/index.css">
+   <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/inventory1.css">
+   <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/navbar.css">
+   <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/dashboard.css">
+   <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/aboutsection.css">
+   <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/footer.css">
+</head>
+
+<body>
+      <body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-left">
+                <div class="nav-brand">
+                    <h1>SmartShop</h1>
+                </div>
+                
+                <div class="current-page">Dashboard</div>
+                
+                <div class="dropdown" id="navigationDropdown">
+                    <div class="dropdown-trigger">
+                        Navigation
+                    </div>
+                    <div class="dropdown-menu">
+                        <a href="dashboard.html" class="dropdown-item active" data-page="dashboard">Dashboard</a>
+                        <a href="/SSMS/ssms-frontend/web/product.html" class="dropdown-item" data-page="products">Products</a>
+                        <a href="/SSMS/ssms-frontend/web/inventory.html" class="dropdown-item" data-page="inventory">Inventory</a>
+                        <a href="/SSMS/ssms-frontend/web/sales.html" class="dropdown-item" data-page="sales">Sales</a>
+                        <a href="/SSMS/ssms-frontend/web/customer.html" class="dropdown-item" data-page="customers">Customers</a>
+                        <a href="/SSMS/ssms-frontend/web/suppliersmanagement.html" class="dropdown-item" data-page="suppliers">Suppliers</a>
+                        <a href="/SSMS/ssms-frontend/web/reports.html" class="dropdown-item" data-page="reports">Reports</a>
+                        <a href="/SSMS/ssms-frontend/web/settings.html" class="dropdown-item" data-page="settings">Settings</a>
+                        <a href="/SSMS/ssms-frontend/web/team.html" class="dropdown-item" data-page="team">Team</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-right">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" placeholder="Search products, customers, orders...">
+                </div>
+                
+                <a href="#" class="user-profile">
+                    <div class="user-avatar">
+                        U
+                        <div class="notification-dot"></div>
+                    </div>
+                    <span>Admin</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <script src="/SSMS/ssms-frontend/web/js/nav.js"></script>
+
+
+  <!-- DASHBOARD SECTION -->
+  <section id="dashboard" class="dashboard">
+    <div class="card"><i class="fas fa-chart-line"></i><h3>Total Sales</h3><p>$12,345</p></div>
+    <div class="card"><i class="fas fa-box-open"></i><h3>Low Stock Items</h3><p>7 Items</p></div>
+    <div class="card"><i class="fas fa-cash-register"></i><h3>Today's Transactions</h3><p>52</p></div>
+    <div class="card"><i class="fas fa-user-plus"></i><h3>New Customers</h3><p>14</p></div>
+    <div class="card"><i class="fas fa-dollar-sign"></i><h3>Revenue</h3><p>$3,000</p></div>
+    <div class="card"><i class="fas fa-file-alt"></i><h3>Pending Orders</h3><p>5</p></div>
+  </section>
+
+  <!-- ABOUT SECTION -->
+  <section class="about-smart-shop">
+    <div class="about-content">
+      <h2>Smart Shop Management System</h2>
+      <p>
+        The Smart Shop Management System is a powerful, intuitive, and scalable platform designed to streamline every aspect of your store’s operations. From inventory tracking and real-time sales analytics to customer management and low-stock alerts — everything is handled smoothly under one unified interface.
+      </p>
+      <p>
+        Built with modern tech and optimized for performance, it helps shop owners stay on top of their business, make data-driven decisions, and deliver a seamless customer experience. Whether you're managing a local grocery or a large retail outlet, this system evolves with your needs.
+      </p>
+      <div class="features-list">
+        <div class="feature-box"><i class="fas fa-chart-bar"></i> Real-time Sales Analytics</div>
+        <div class="feature-box"><i class="fas fa-boxes"></i> Smart Inventory Alerts</div>
+        <div class="feature-box"><i class="fas fa-user-cog"></i> CRM System</div>
+        <div class="feature-box"><i class="fas fa-sync-alt"></i> Auto Data Sync</div>
+        <div class="feature-box"><i class="fas fa-lock"></i> Secure Access</div>
+        <div class="feature-box"><i class="fas fa-bolt"></i> Fast Transactions</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER SECTION -->
+  <footer class="footer">
+    <h3>Developed by Rupam Ray Mandal</h3>
+    <p>Website Creator & UI/UX Designer</p>
+    <p>📞 <strong>+91 7501989603</strong></p>
+    <p>✉️ <a href="mailto:rupamfine@gmail.com">rupamraymandal@gmail.com</a></p>
+    <p>🌐 <a href="#">www.smartshop.com</a></p>
+  </footer>
+</body>
+
+
+  <script>
+    const productApi = "https://sheetdb.io/api/v1/wueo1kutfw3d9";
+    const inventoryApi = "https://sheetdb.io/api/v1/aghyy2q82k4s0?sheet=Inventory";
+
+    // Products
+    const loadProducts = async (filter = "") => {
+      const res = await fetch(productApi);
+      const data = await res.json();
+      const tbody = document.getElementById("productTable");
+      tbody.innerHTML = "";
+      data.filter(item => item.name.toLowerCase().includes(filter.toLowerCase()))
+        .forEach(item => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${item.name}</td>
+            <td>${item.category}</td>
+            <td>${item.price}</td>
+            <td>${item.quantity}</td>
+            <td class="actions"><button onclick="deleteProduct('${item.id}')">Delete</button></td>
+          `;
+          tbody.appendChild(row);
+        });
+    };
+
+    const deleteProduct = async (id) => {
+      await fetch(`${productApi}/id/${id}`, { method: "DELETE" });
+      loadProducts();
+    };
+
+    document.getElementById("productForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const newProduct = {
+        id: Date.now().toString(),
+        name: document.getElementById("name").value,
+        category: document.getElementById("category").value,
+        price: document.getElementById("price").value,
+        quantity: document.getElementById("quantity").value
+      };
+      try {
+        const response = await fetch(productApi, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: newProduct })
+        });
+        const result = await response.json();
+        if (result.created === 1) {
+          alert("✅ Product added successfully!");
+          document.getElementById("productForm").reset();
+          loadProducts();
+        } else {
+          alert("⚠️ Product could not be added.");
+        }
+      } catch (error) {
+        console.error("❌ Error:", error);
+        alert("❌ Submission failed.");
+      }
+    });
+
+    document.getElementById("search").addEventListener("input", e => {
+      loadProducts(e.target.value);
+    });
+
+    // Inventory
+    const loadInventory = async (filter = "") => {
+      const res = await fetch(inventoryApi);
+      const data = await res.json();
+      const tbody = document.getElementById("inventoryTable");
+      tbody.innerHTML = "";
+      data.filter(item => item.item_name.toLowerCase().includes(filter.toLowerCase()))
+        .forEach(item => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${item.item_name}</td>
+            <td>${item.stock_quantity}</td>
+            <td>${item.last_updated}</td>
+            <td><button onclick="deleteInventory('${item.id}')">Delete</button></td>
+          `;
+          tbody.appendChild(row);
+        });
+    };
+
+    const deleteInventory = async (id) => {
+      await fetch(`${inventoryApi}/id/${id}`, { method: "DELETE" });
+      loadInventory();
+    };
+
+    document.getElementById("inventoryForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const newItem = {
+        id: Date.now().toString(),
+        item_name: document.getElementById("item_name").value,
+        stock_quantity: document.getElementById("stock_quantity").value,
+        last_updated: new Date().toLocaleString()
+      };
+      try {
+        const response = await fetch(inventoryApi, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: newItem })
+        });
+        const result = await response.json();
+        if (result.created === 1) {
+          alert("✅ Inventory updated!");
+          document.getElementById("inventoryForm").reset();
+          loadInventory();
+        } else {
+          alert("⚠️ Failed to update inventory.");
+        }
+      } catch (error) {
+        console.error("❌ Error:", error);
+        alert("❌ Could not submit inventory.");
+      }
+    });
+
+    document.getElementById("inventorySearch").addEventListener("input", e => {
+      loadInventory(e.target.value);
+    });
+
+    // Initial load
+    loadProducts();
+    loadInventory();
+  </script>
+</body>
+</html>
+

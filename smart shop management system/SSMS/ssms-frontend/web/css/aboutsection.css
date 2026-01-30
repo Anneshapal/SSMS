@@ -1,0 +1,80 @@
+/* About Section */
+    .about-smart-shop {
+      padding: 5rem 2rem;
+      background: linear-gradient(135deg, #ffffff, #f0f8ff);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-content {
+      max-width: 900px;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 18px 30px rgba(0, 0, 0, 0.1);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .about-content h2 {
+      font-size: 2.4rem;
+      color: #007bff;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      text-align: center;
+    }
+
+    .about-content p {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      text-align: justify;
+    }
+
+    .features-list {
+      margin-top: 2rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .feature-box {
+      background: #ffffffaa;
+      border-left: 4px solid #007bff;
+      padding: 1.2rem 1rem;
+      border-radius: 12px;
+      transition: transform 0.3s ease;
+    }
+
+    .feature-box:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 10px 25px rgba(0, 123, 255, 0.15);
+    }
+
+    .feature-box i {
+      color: #007bff;
+      font-size: 1.4rem;
+      margin-right: 0.5rem;
+    }
+
+    .about-smart-shop::before,
+    .about-smart-shop::after {
+      content: "";
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      background: radial-gradient(circle, rgba(0, 136, 255, 0.1), transparent);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .about-smart-shop::before {
+      top: -100px;
+      left: -100px;
+    }
+
+    .about-smart-shop::after {
+      bottom: -80px;
+      right: -80px;
+    }

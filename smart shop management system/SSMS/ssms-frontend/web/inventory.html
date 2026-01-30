@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inventory Management</title>
+  <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/inventory1.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+      background-color: #f9f9f9;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    form, .search {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      background-color: #fff;
+    }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background-color: #eee;
+    }
+    img {
+      width: 50px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 5px;
+    }
+    .delete-btn {
+      background-color: crimson;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <section id="inventory">
+    <h2>Inventory Management</h2>
+
+    <form id="inventoryForm">
+      <input type="text" id="item_name" placeholder="Item Name" required />
+      <input type="number" id="stock_quantity" placeholder="Stock Quantity" required />
+      <input type="text" id="item_image" placeholder="Image URL" required />
+      <button type="submit">Add/Update Item</button>
+    </form>
+
+    <div class="search">
+      <input type="text" id="inventorySearch" placeholder="Search items..." />
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Item Name</th>
+          <th>Stock Quantity</th>
+          <th>Last Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="inventoryTable"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const inventoryForm = document.getElementById("inventoryForm");
+    const inventoryTable = document.getElementById("inventoryTable");
+    const inventorySearch = document.getElementById("inventorySearch");
+
+    let inventory = [
+      { name: "Apples", quantity: 100, image: "https://via.placeholder.com/50?text=Apple" },
+      { name: "Bananas", quantity: 80, image: "https://via.placeholder.com/50?text=Banana" },
+      { name: "Oranges", quantity: 120, image: "https://via.placeholder.com/50?text=Orange" },
+      { name: "Milk", quantity: 60, image: "https://via.placeholder.com/50?text=Milk" },
+      { name: "Eggs", quantity: 200, image: "https://via.placeholder.com/50?text=Eggs" },
+      { name: "Bread", quantity: 75, image: "https://via.placeholder.com/50?text=Bread" },
+      { name: "Butter", quantity: 50, image: "https://via.placeholder.com/50?text=Butter" },
+      { name: "Rice", quantity: 90, image: "https://via.placeholder.com/50?text=Rice" },
+      { name: "Wheat Flour", quantity: 85, image: "https://via.placeholder.com/50?text=Flour" },
+      { name: "Tomatoes", quantity: 130, image: "https://via.placeholder.com/50?text=Tomato" },
+      { name: "Potatoes", quantity: 140, image: "https://via.placeholder.com/50?text=Potato" },
+      { name: "Onions", quantity: 150, image: "https://via.placeholder.com/50?text=Onion" },
+      { name: "Carrots", quantity: 100, image: "https://via.placeholder.com/50?text=Carrot" },
+      { name: "Spinach", quantity: 60, image: "https://via.placeholder.com/50?text=Spinach" },
+      { name: "Chicken", quantity: 90, image: "https://via.placeholder.com/50?text=Chicken" },
+      { name: "Fish", quantity: 70, image: "https://via.placeholder.com/50?text=Fish" },
+      { name: "Cheese", quantity: 40, image: "https://via.placeholder.com/50?text=Cheese" },
+      { name: "Yogurt", quantity: 55, image: "https://via.placeholder.com/50?text=Yogurt" },
+      { name: "Sugar", quantity: 120, image: "https://via.placeholder.com/50?text=Sugar" },
+      { name: "Salt", quantity: 200, image: "https://via.placeholder.com/50?text=Salt" }
+    ];
+
+    function renderInventory() {
+      const searchTerm = inventorySearch.value.toLowerCase();
+      inventoryTable.innerHTML = "";
+
+      inventory
+        .filter(item => item.name.toLowerCase().includes(searchTerm))
+        .forEach((item, index) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td><img src="${item.image}" alt="${item.name}"/></td>
+            <td>${item.name}</td>
+            <td>${item.quantity}</td>
+            <td>${new Date().toLocaleString()}</td>
+            <td><button class="delete-btn" onclick="deleteItem(${index})">Delete</button></td>
+          `;
+          inventoryTable.appendChild(row);
+        });
+    }
+
+    function deleteItem(index) {
+      inventory.splice(index, 1);
+      renderInventory();
+    }
+
+    inventoryForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("item_name").value.trim();
+      const quantity = parseInt(document.getElementById("stock_quantity").value);
+      const image = document.getElementById("item_image").value.trim();
+
+      const existingIndex = inventory.findIndex(item => item.name.toLowerCase() === name.toLowerCase());
+      if (existingIndex !== -1) {
+        inventory[existingIndex].quantity = quantity;
+        inventory[existingIndex].image = image;
+      } else {
+        inventory.push({ name, quantity, image });
+      }
+
+      inventoryForm.reset();
+      renderInventory();
+    });
+
+    inventorySearch.addEventListener("input", renderInventory);
+
+    // Initial render
+    renderInventory();
+  </script>
+</body>
+</html>

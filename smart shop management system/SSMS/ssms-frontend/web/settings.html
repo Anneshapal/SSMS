@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings</title>
+  <link rel="stylesheet" href="/SSMS/ssms-frontend/web/css/settings.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f7f9fc;
+      color: #333;
+    }
+
+    header {
+      background-color: #0a3d62;
+      padding: 20px;
+      color: #fff;
+      text-align: center;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 30px auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #0a3d62;
+      margin-bottom: 20px;
+    }
+
+    .setting-group {
+      margin-bottom: 30px;
+    }
+
+    .setting-group label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .setting-group input,
+    .setting-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dcdde1;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .save-btn {
+      padding: 12px 20px;
+      background-color: #0a3d62;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .save-btn:hover {
+      background-color: #1e6091;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      margin-top: 40px;
+      color: #1e272e;
+      border-bottom: 2px solid #dcdde1;
+      padding-bottom: 10px;
+    }
+
+    .login-info {
+      margin-top: 30px;
+      background-color: #f1f2f6;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    .login-info label {
+      font-weight: 600;
+    }
+
+    .login-info input {
+      margin-bottom: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Settings</header>
+
+  <div class="container">
+    <h2>General Settings</h2>
+
+    <div class="setting-group">
+      <label for="theme">Theme Preference</label>
+      <select id="theme">
+        <option>Light</option>
+        <option>Dark</option>
+        <option>Auto</option>
+      </select>
+    </div>
+
+    <div class="setting-group">
+      <label for="notifications">Notification Settings</label>
+      <select id="notifications">
+        <option>All</option>
+        <option>Only Important</option>
+        <option>None</option>
+      </select>
+    </div>
+
+    <button class="save-btn">Save Settings</button>
+
+    <div class="section-title">Login Details</div>
+    <div class="login-info">
+      <div class="setting-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Your username" />
+      </div>
+      <div class="setting-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Your email" />
+      </div>
+      <div class="setting-group">
+        <label for="password">Change Password</label>
+        <input type="password" id="password" placeholder="New password" />
+      </div>
+      <button class="save-btn">Update Login Info</button>
+    </div>
+  </div>
+
+  <footer>
+    &copy; 2025 Your Company. All Rights Reserved.      
+  </footer>
+
+</body>
+</html>
+ 

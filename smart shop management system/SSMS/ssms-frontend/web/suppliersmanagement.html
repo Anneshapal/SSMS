@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supplier Management</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9f9f9;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    header {
+      background-color: #3f51b5;
+      color: white;
+      padding: 20px 40px;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    main {
+      padding: 40px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    h2 {
+      color: #3f51b5;
+      border-bottom: 2px solid #3f51b5;
+      padding-bottom: 10px;
+    }
+
+    .form-container, .supplier-list {
+      background: white;
+      padding: 30px;
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    input, select, button {
+      padding: 10px;
+      margin: 10px 5px 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+
+    button {
+      background-color: #3f51b5;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #303f9f;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #e3eafc;
+    }
+
+    .delete-btn {
+      background-color: #e53935;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background-color: #b71c1c;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Supplier Management</h1>
+  </header>
+
+  <main>
+    <section class="form-container">
+      <h2>Add New Supplier</h2>
+      <input type="text" id="supplierName" placeholder="Supplier Name" required>
+      <input type="text" id="supplierLocation" placeholder="Location" required>
+      <input type="text" id="productSupplied" placeholder="Product Supplied" required>
+      <input type="number" id="totalSupply" placeholder="Total Supply (units)" required>
+      <button onclick="addSupplier()">Add Supplier</button>
+    </section>
+
+    <section class="supplier-list">
+      <h2>Suppliers List</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Location</th>
+            <th>Product</th>
+            <th>Total Supply</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="supplierTable">
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const suppliers = [
+      { name: "Global Foods Ltd", location: "Kolkata", product: "Wheat Flour", total: 800 },
+      { name: "Fresh Agro Pvt Ltd", location: "Mumbai", product: "Vegetables", total: 600 },
+      { name: "Spice Hub", location: "Jaipur", product: "Spices", total: 400 },
+    ];
+
+    function renderSuppliers() {
+      const table = document.getElementById('supplierTable');
+      table.innerHTML = '';
+      suppliers.forEach((s, i) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${s.name}</td>
+          <td>${s.location}</td>
+          <td>${s.product}</td>
+          <td>${s.total}</td>
+          <td><button class="delete-btn" onclick="deleteSupplier(${i})">Delete</button></td>
+        `;
+        table.appendChild(row);
+      });
+    }
+
+    function addSupplier() {
+      const name = document.getElementById('supplierName').value;
+      const location = document.getElementById('supplierLocation').value;
+      const product = document.getElementById('productSupplied').value;
+      const total = document.getElementById('totalSupply').value;
+
+      if (!name || !location || !product || !total) return alert("All fields are required!");
+
+      suppliers.push({ name, location, product, total });
+      renderSuppliers();
+      document.getElementById('supplierName').value = '';
+      document.getElementById('supplierLocation').value = '';
+      document.getElementById('productSupplied').value = '';
+      document.getElementById('totalSupply').value = '';
+    }
+
+    function deleteSupplier(index) {
+      suppliers.splice(index, 1);
+      renderSuppliers();
+    }
+
+    renderSuppliers();
+  </script>
+</body>
+
+</html>

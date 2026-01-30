@@ -1,0 +1,247 @@
+<section id="products" class="products-section">
+  <style>
+    .products-section {
+      background-color: #f0f4f8;
+      padding: 50px 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #2e3a59;
+      max-width: 1000px;
+      margin: 0 auto 80px auto;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .products-section h2 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      margin-bottom: 25px;
+      color: #1e40af;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    form#productForm {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    form#productForm input[type="text"],
+    form#productForm input[type="number"] {
+      padding: 12px 15px;
+      font-size: 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+    }
+
+    form#productForm input[type="text"]:focus,
+    form#productForm input[type="number"]:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 5px #2563eb;
+    }
+
+    form#productForm button {
+      grid-column: 1 / -1;
+      padding: 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    form#productForm button:hover {
+      background-color: #1e40af;
+    }
+
+    #search {
+      width: 100%;
+      padding: 12px 15px;
+      font-size: 1rem;
+      margin-bottom: 30px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+    }
+
+    #search:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 5px #2563eb;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    thead {
+      background-color: #2563eb;
+      color: white;
+    }
+
+    th, td {
+      padding: 15px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 1rem;
+    }
+
+    tbody tr:hover {
+      background-color: #ebf2ff;
+    }
+
+    .action-btn {
+      background-color: #ef4444;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background-color: #b91c1c;
+    }
+
+    @media (max-width: 600px) {
+      form#productForm {
+        grid-template-columns: 1fr;
+      }
+
+      th, td {
+        font-size: 0.9rem;
+        padding: 12px 8px;
+      }
+    }
+  </style>
+
+  <h2>Product Management</h2>
+  <form id="productForm">
+    <input type="text" id="name" placeholder="Product Name" required />
+    <input type="text" id="category" placeholder="Category" required />
+    <input type="number" id="price" placeholder="Price" min="0" step="0.01" required />
+    <input type="number" id="quantity" placeholder="Quantity" min="0" required />
+    <button type="submit">Add Product</button>
+  </form>
+
+  <input type="text" id="search" placeholder="Search products..." />
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price ($)</th>
+        <th>Quantity</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="productTable">
+      <!-- Products will appear here -->
+    </tbody>
+  </table>
+
+  <script>
+    const productForm = document.getElementById('productForm');
+    const productTable = document.getElementById('productTable');
+    const searchInput = document.getElementById('search');
+
+    let products = [
+      { name: 'Organic Apples', category: 'Grocery', price: 1.99, quantity: 50 },
+      { name: 'Shampoo', category: 'Personal Care', price: 5.49, quantity: 30 },
+      { name: 'Bananas', category: 'Grocery', price: 0.99, quantity: 100 },
+      { name: 'Hand Soap', category: 'Personal Care', price: 2.99, quantity: 25 },
+      { name: 'Rice - Basmati', category: 'Grocery', price: 20.00, quantity: 40 },
+      { name: 'Toothpaste', category: 'Personal Care', price: 3.50, quantity: 45 },
+      { name: 'Olive Oil', category: 'Grocery', price: 8.99, quantity: 20 },
+      { name: 'Face Wash', category: 'Personal Care', price: 6.75, quantity: 15 },
+      { name: 'Brown Bread', category: 'Grocery', price: 2.50, quantity: 60 },
+      { name: 'Lotion', category: 'Personal Care', price: 7.25, quantity: 18 },
+      { name: 'Eggs - Dozen', category: 'Grocery', price: 3.10, quantity: 70 },
+      { name: 'Sunscreen', category: 'Personal Care', price: 10.99, quantity: 22 },
+      { name: 'Butter', category: 'Grocery', price: 4.50, quantity: 35 },
+      { name: 'Deodorant', category: 'Personal Care', price: 5.99, quantity: 27 },
+      { name: 'Milk - 1L', category: 'Grocery', price: 1.20, quantity: 80 },
+      { name: 'Hair Gel', category: 'Personal Care', price: 4.25, quantity: 13 },
+      { name: 'Cheese', category: 'Grocery', price: 6.00, quantity: 24 },
+      { name: 'Cotton Swabs', category: 'Personal Care', price: 1.99, quantity: 55 },
+      { name: 'Sugar', category: 'Grocery', price: 2.75, quantity: 50 },
+      { name: 'Mouthwash', category: 'Personal Care', price: 8.50, quantity: 20 },
+    ];
+
+    // Render product rows
+    function renderProducts(filter = '') {
+      productTable.innerHTML = '';
+      const filtered = products.filter(p => 
+        p.name.toLowerCase().includes(filter.toLowerCase()) || 
+        p.category.toLowerCase().includes(filter.toLowerCase())
+      );
+
+      if (filtered.length === 0) {
+        productTable.innerHTML = `<tr><td colspan="5" style="text-align:center; padding: 15px; color: #6b7280;">No matching products found.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((product, index) => {
+        const row = document.createElement('tr');
+
+        row.innerHTML = `
+          <td>${product.name}</td>
+          <td>${product.category}</td>
+          <td>${product.price.toFixed(2)}</td>
+          <td>${product.quantity}</td>
+          <td><button class="action-btn" onclick="deleteProduct(${index})">Delete</button></td>
+        `;
+
+        productTable.appendChild(row);
+      });
+    }
+
+    // Delete product by index
+    function deleteProduct(index) {
+      products.splice(index, 1);
+      renderProducts(searchInput.value);
+    }
+
+    // Add new product handler
+    productForm.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const name = productForm.name.value.trim();
+      const category = productForm.category.value.trim();
+      const price = parseFloat(productForm.price.value);
+      const quantity = parseInt(productForm.quantity.value);
+
+      if (!name || !category || isNaN(price) || isNaN(quantity)) {
+        alert('Please fill in all fields correctly.');
+        return;
+      }
+
+      products.push({ name, category, price, quantity });
+      renderProducts(searchInput.value);
+
+      productForm.reset();
+    });
+
+    // Search input filter
+    searchInput.addEventListener('input', e => {
+      renderProducts(e.target.value);
+    });
+
+    // Initial render
+    renderProducts();
+  </script>
+</section>

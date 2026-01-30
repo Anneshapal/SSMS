@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Customer Management</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9fafb;
+      color: #1e293b;
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 15px;
+    }
+    h1 {
+      text-align: center;   
+      color: #2563eb;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    form#customerForm {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    form#customerForm input, form#customerForm button {
+      padding: 12px 15px;
+      font-size: 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+    }
+    form#customerForm input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 6px #2563eb;
+    }
+    form#customerForm button {
+      grid-column: 1 / -1;
+      background-color: #2563eb;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.3s ease;
+    }
+    form#customerForm button:hover {
+      background-color: #1e40af;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 40px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      background: white;
+    }
+    thead {
+      background-color: #2563eb;
+      color: white;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 1rem;
+    }
+    tbody tr:hover {
+      background-color: #e0e7ff;
+    }
+    .action-btn {
+      background-color: #ef4444;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    .action-btn:hover {
+      background-color: #b91c1c;
+    }
+    .charts-container {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 50px;
+    }
+    .chart-box {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 450px;
+      max-width: 100%;
+    }
+    .chart-box h3 {
+      text-align: center;
+      margin-bottom: 15px;
+      color: #2563eb;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    @media (max-width: 950px) {
+      .charts-container {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Customer Management</h1>
+
+  <form id="customerForm">
+    <input type="text" id="custName" placeholder="Customer Name" required />
+    <input type="text" id="custContact" placeholder="Contact Info" required />
+    <input type="text" id="custLocation" placeholder="Location" required />
+    <input type="number" id="custPurchases" placeholder="Total Purchases" min="0" required />
+    <input type="number" id="custSpending" placeholder="Total Spending ($)" min="0" step="0.01" required />
+    <button type="submit">Add Customer</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Contact</th>
+        <th>Location</th>
+        <th>Total Purchases</th>
+        <th>Total Spending ($)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="customerTable">
+      <!-- Customer rows go here -->
+    </tbody>
+  </table>
+
+  <div class="charts-container">
+    <div class="chart-box">
+      <h3>Spending Distribution</h3>
+      <canvas id="spendingChart"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Purchase Frequency</h3>
+      <canvas id="purchaseChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const customerForm = document.getElementById('customerForm');
+    const customerTable = document.getElementById('customerTable');
+
+    let customers = [
+      { name: 'Rupam Ray', contact: '9876543210', location: 'Kolkata', purchases: 15, spending: 1200.50 },
+      { name: 'Anuj Kumar', contact: '9123456789', location: 'Delhi', purchases: 9, spending: 850.00 },
+      { name: 'Annesha Pal', contact: '9988776655', location: 'Mumbai', purchases: 12, spending: 1050.75 },
+      { name: 'Annesha Bhaumik', contact: '9876123456', location: 'Bangalore', purchases: 7, spending: 500.30 },
+    ];
+
+    function renderCustomers() {
+      customerTable.innerHTML = '';
+      if (customers.length === 0) {
+        customerTable.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 15px; color: #64748b;">No customers added.</td></tr>`;
+        return;
+      }
+      customers.forEach((cust, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${cust.name}</td>
+          <td>${cust.contact}</td>
+          <td>${cust.location}</td>
+          <td>${cust.purchases}</td>
+          <td>$${cust.spending.toFixed(2)}</td>
+          <td><button class="action-btn" onclick="deleteCustomer(${index})">Delete</button></td>
+        `;
+        customerTable.appendChild(tr);
+      });
+      updateCharts();
+    }
+
+    function deleteCustomer(index) {
+      customers.splice(index, 1);
+      renderCustomers();
+    }
+
+    customerForm.addEventListener('submit', e => {
+      e.preventDefault();
+
+      const name = customerForm.custName.value.trim();
+      const contact = customerForm.custContact.value.trim();
+      const location = customerForm.custLocation.value.trim();
+      const purchases = parseInt(customerForm.custPurchases.value);
+      const spending = parseFloat(customerForm.custSpending.value);
+
+      if(!name || !contact || !location || isNaN(purchases) || isNaN(spending)) {
+        alert('Please fill in all fields with valid data.');
+        return;
+      }
+
+      customers.push({ name, contact, location, purchases, spending });
+      customerForm.reset();
+      renderCustomers();
+    });
+
+    let spendingChart, purchaseChart;
+
+    function updateCharts() {
+      const labels = customers.map(c => c.name);
+      const spendingData = customers.map(c => c.spending);
+      const purchaseData = customers.map(c => c.purchases);
+
+      if(spendingChart) spendingChart.destroy();
+      if(purchaseChart) purchaseChart.destroy();
+
+      const ctxSpend = document.getElementById('spendingChart').getContext('2d');
+      spendingChart = new Chart(ctxSpend, {
+        type: 'pie',
+        data: {
+          labels,
+          datasets: [{
+            data: spendingData,
+            backgroundColor: [
+              '#2563eb',
+              '#f97316',
+              '#10b981',
+              '#ef4444',
+              '#8b5cf6',
+              '#f43f5e',
+              '#3b82f6',
+              '#22c55e',
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'right' }
+          }
+        }
+      });
+
+      const ctxPurchase = document.getElementById('purchaseChart').getContext('2d');
+      purchaseChart = new Chart(ctxPurchase, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Total Purchases',
+            data: purchaseData,
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true, stepSize: 1 }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    // Initial render
+    renderCustomers();
+
+  </script>
+</body>
+</html>
